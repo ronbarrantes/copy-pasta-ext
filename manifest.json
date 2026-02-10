@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Copy Pasta",
+  "version": "0.1.0",
+  "description": "Shows a clean toast when something is copied.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content-script.js"],
+      "css": ["content-script.css"],
+      "run_at": "document_end"
+    }
+  ]
+}
