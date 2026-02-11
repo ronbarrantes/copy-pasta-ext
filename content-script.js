@@ -1,6 +1,8 @@
 const TOAST_ID = "copy-pasta-toast";
 const MAX_TEXT_LENGTH = 120;
 const HIDE_DELAY_MS = 2200;
+const STORAGE_KEY = "copyHistory";
+const MAX_HISTORY_ITEMS = 100;
 
 let hideTimeoutId = null;
 
@@ -68,8 +70,20 @@ function showToast(message) {
   }, HIDE_DELAY_MS);
 }
 
+function saveCopyToStorage(text) {
+  const trimmed = (text || "").trim();
+  const value = trimmed || "Item";
+  chrome.storage.local.get([STORAGE_KEY], (result) => {
+    const list = Array.isArray(result[STORAGE_KEY]) ? result[STORAGE_KEY] : [];
+    list.unshift({ text: value, time: Date.now() });
+    const capped = list.slice(0, MAX_HISTORY_ITEMS);
+    chrome.storage.local.set({ [STORAGE_KEY]: capped });
+  });
+}
+
 document.addEventListener("copy", () => {
   const selectionText = getCopiedText();
   const finalText = selectionText ? clampText(selectionText) : "Item";
+  saveCopyToStorage(selectionText || "Item");
   showToast(`${finalText} is on your clipboard`);
 });
